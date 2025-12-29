@@ -5,27 +5,22 @@
  */
 #include <stdio.h>
 #include <stdint.h>
-#include "./xgm/player/nsf/nsfplay.h"
-#include "SDL.h"
+#include "nsfplay.hpp"
+#include <SDL.h>
 
 #define SAMPLING_RATE 44100
 #define SAMPLING_CH 1
 
 static void audioCallback(void* userdata, Uint8* stream, int len)
 {
-    xgm::NSFPlayer* player = (xgm::NSFPlayer*)userdata;
-    player->Render((xgm::INT16*)stream, len / 2);
-}
-
-FILE* fopen_utf8(const char* path, const char* mode)
-{
-    return fopen(path, mode);
+    NSFPlayer* player = (NSFPlayer*)userdata;
+    player->Render((int16_t*)stream, len / 2);
 }
 
 int main(int argc, char* argv[])
 {
     const char* path = nullptr;
-    int trackNumber = 0;
+    int trackNumber = -1;
     bool error = false;
     for (int i = 1; !error && i < argc; i++) {
         if ('-' == argv[i][0]) {
@@ -49,25 +44,25 @@ int main(int argc, char* argv[])
         puts("               /path/to/file.nsf");
         return 1;
     }
-    xgm::NSFPlayerConfig config;
     xgm::NSF nsf;
-    xgm::NSFPlayer player;
-    if (!nsf.LoadFile(path)) {
+    NSFPlayer player;
+    uint8_t nsfData[256 * 1024];
+    int nsfSize;
+    FILE* fp = fopen(path, "rb");
+    if (!fp) {
+        puts("File open error");
+        return -1;
+    }
+    nsfSize = (int)fread(nsfData, 1, sizeof(nsfData), fp);
+    fclose(fp);
+    if (!nsf.Load(nsfData, nsfSize)) {
         puts("File load error");
         return -1;
     }
-    printf("Title: %s\n",nsf.title);
-    printf("Artist: %s\n",nsf.artist);
-    printf("Copyright: %s\n",nsf.copyright);
-    printf("Ripper: %s\n",nsf.ripper);
-    config["MASTER_VOLUME"] = 256;
-    config["APU2_OPTION5"] = 0;
-    config["APU2_OPTION7"] = 0;
-    player.SetConfig(&config);
     player.Load(&nsf);
     player.SetPlayFreq(SAMPLING_RATE);
     player.SetChannels(SAMPLING_CH);
-    player.SetSong(trackNumber);
+    if (0 <= trackNumber) player.SetSong(trackNumber);
     player.Reset();
 
     // initialize SDL sound system

@@ -1,78 +1,73 @@
 #ifndef _MIXER_H_
 #define _MIXER_H_
 #include "../device.h"
-#include <vector>
 
 namespace xgm
 {
-  class Mixer : virtual public IRenderable
-  {
+class Mixer : virtual public IRenderable
+{
   protected:
-    typedef std::vector < IRenderable * >DeviceList;
-    DeviceList dlist;
+    IRenderable* dlist[256];
+    int dlist_num;
 
   public:
-      Mixer ()
+    Mixer()
     {
-      Reset();
+        Reset();
     }
 
-     ~Mixer ()
-    {
-    }
-
-    void DetachAll ()
-    {
-      dlist.clear ();
-    }
-
-    void Attach (IRenderable * dev)
-    {
-      dlist.push_back (dev);
-    }
-
-    void Reset ()
+    ~Mixer()
     {
     }
 
-    virtual void Skip ()
+    void DetachAll()
     {
-      // Should pass Skip on to all attached devices, but nothing currently requires it.
-
-      //DeviceList::iterator it;
-      //for (it = dlist.begin (); it != dlist.end (); it++)
-      //{
-      //  (*it)->Skip ();
-      //}
+        dlist_num = 0;
     }
 
-    virtual void Tick (UINT32 clocks)
+    void Attach(IRenderable* dev)
     {
-      DeviceList::iterator it;
-      for (it = dlist.begin (); it != dlist.end (); it++)
-      {
-        (*it)->Tick (clocks);
-      }
+        dlist[dlist_num++] = dev;
     }
 
-    virtual UINT32 Render (INT32 b[2])
+    void Reset()
     {
-      INT32 tmp[2];
-      DeviceList::iterator it;
-
-      b[0] = b[1] = 0;
-
-      for (it = dlist.begin (); it != dlist.end (); it++)
-      {
-        (*it)->Render (tmp);
-        b[0] += tmp[0];
-        b[1] += tmp[1];
-      }
-
-      return 2;
     }
-  };
 
-}                               // namespace
+    virtual void Skip()
+    {
+        // Should pass Skip on to all attached devices, but nothing currently requires it.
+
+        // DeviceList::iterator it;
+        // for (it = dlist.begin (); it != dlist.end (); it++)
+        //{
+        //   (*it)->Skip ();
+        // }
+    }
+
+    virtual void Tick(uint32_t clocks)
+    {
+        for (int i = 0; i < dlist_num; i++) {
+            dlist[i]->Tick(clocks);
+        }
+    }
+
+    virtual uint32_t Render(int32_t b[2])
+    {
+        int32_t tmp[2];
+
+        b[0] = b[1] = 0;
+
+        for (int i = 0; i < dlist_num; i++) {
+            dlist[i]->Render(tmp);
+            b[0] += tmp[0];
+            b[1] += tmp[1];
+        }
+
+        return 2;
+    }
+};
+
+} // namespace xgm
 
 #endif
