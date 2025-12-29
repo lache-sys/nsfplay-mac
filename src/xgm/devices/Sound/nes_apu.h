@@ -5,37 +5,38 @@
 
 namespace xgm
 {
-  /** Upper half of APU **/
-  class NES_APU : public ISoundChip
-  {
+/** Upper half of APU **/
+class NES_APU : public ISoundChip
+{
   public:
-    enum
-    {
-        OPT_UNMUTE_ON_RESET=0,
+    enum {
+        OPT_UNMUTE_ON_RESET = 0,
         OPT_PHASE_REFRESH,
         OPT_NONLINEAR_MIXER,
         OPT_DUTY_SWAP,
         OPT_NEGATE_SWEEP_INIT,
-        OPT_END };
+        OPT_END
+    };
 
-    enum
-    { SQR0_MASK = 1, SQR1_MASK = 2, };
+    enum { SQR0_MASK = 1,
+           SQR1_MASK = 2,
+    };
 
   protected:
-    int option[OPT_END];        // ŠeŽíƒIƒvƒVƒ‡ƒ“
+    int option[OPT_END]; // ï¿½eï¿½ï¿½Iï¿½vï¿½Vï¿½ï¿½ï¿½ï¿½
     int mask;
-    INT32 sm[2][2];
+    int32_t sm[2][2];
 
-    UINT32 gclock;
-    UINT8 reg[0x20];
-    INT32 out[2];
-    double rate, clock;
+    uint32_t gclock;
+    uint8_t reg[0x20];
+    int32_t out[2];
+    long rate, clock;
 
-    INT32 square_table[32];     // nonlinear mixer
-    INT32 square_linear;        // linear mix approximation
+    int32_t square_table[32]; // nonlinear mixer
+    int32_t square_linear;    // linear mix approximation
 
-    int scounter[2];            // frequency divider
-    int sphase[2];              // phase counter
+    int scounter[2]; // frequency divider
+    int sphase[2];   // phase counter
 
     int duty[2];
     int volume[2];
@@ -60,29 +61,27 @@ namespace xgm
 
     bool enable[2];
 
-    void sweep_sqr (int ch); // calculates target sweep frequency
-    INT32 calc_sqr (int ch, UINT32 clocks);
-    TrackInfoBasic trkinfo[2];
+    void sweep_sqr(int ch); // calculates target sweep frequency
+    int32_t calc_sqr(int ch, uint32_t clocks);
 
   public:
-      NES_APU ();
-     ~NES_APU ();
+    NES_APU();
+    ~NES_APU();
 
     void FrameSequence(int s);
 
-    virtual void Reset ();
-    virtual void Tick (UINT32 clocks);
-    virtual UINT32 Render (INT32 b[2]);
-    virtual bool Read (UINT32 adr, UINT32 & val, UINT32 id=0);
-    virtual bool Write (UINT32 adr, UINT32 val, UINT32 id=0);
-    virtual void SetRate (double rate);
-    virtual void SetClock (double clock);
-    virtual void SetOption (int id, int b);
-    virtual void SetMask(int m){ mask = m; }
-    virtual void SetStereoMix (int trk, xgm::INT16 mixl, xgm::INT16 mixr);
-    virtual ITrackInfo *GetTrackInfo(int trk);
-  };
+    virtual void Reset();
+    virtual void Tick(uint32_t clocks);
+    virtual uint32_t Render(int32_t b[2]);
+    virtual bool Read(uint32_t adr, uint32_t& val, uint32_t id = 0);
+    virtual bool Write(uint32_t adr, uint32_t val, uint32_t id = 0);
+    virtual void SetRate(long rate);
+    virtual void SetClock(long clock);
+    virtual void SetOption(int id, int b);
+    virtual void SetMask(int m) { mask = m; }
+    virtual void SetStereoMix(int trk, int16_t mixl, int16_t mixr);
+};
 
-}                               // namespace
+} // namespace xgm
 
 #endif
